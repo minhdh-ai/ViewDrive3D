@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViewDrive3D — Bảng Tiến Độ Dự Án</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #11182c;
+      --card: #151e34;
+      --card-hover: #1a2540;
+      --border: #253252;
+      --text: #e8eefc;
+      --muted: #9aa9c9;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.4);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.4);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.4);
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-border: rgba(56, 189, 248, 0.4);
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 90% 10%, rgba(167, 139, 250, 0.1), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 18px 48px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, rgba(21, 30, 52, 0.96), rgba(14, 21, 39, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.18), 0 0 18px rgba(56, 189, 248, 0.6);
+      flex-shrink: 0;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 6px;
+      max-width: 680px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .repo-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-bottom: 1px dashed rgba(154, 169, 201, 0.4);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .repo-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--kpi-color, var(--accent));
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-top: 6px;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .kpi-note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+
+    /* Section wrapper */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-done {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .badge-wait {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .badge-next {
+      color: var(--purple);
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+    }
+
+    .badge-now {
+      color: var(--accent);
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    /* Architecture SVG */
+    .arch-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .arch-svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+      margin-top: 8px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--green), var(--accent));
+      opacity: 0.6;
+    }
+
+    .tl-item {
+      position: relative;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .tl-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .tl-item:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateX(2px);
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -28px;
+      top: 20px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 3px solid var(--card);
+      box-shadow: 0 0 0 2px var(--green-border);
+    }
+
+    .tl-dot.now {
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--blue-border), 0 0 12px rgba(56, 189, 248, 0.55);
+    }
+
+    .tl-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .tl-heading {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tl-body {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .tl-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .tl-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Kanban */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kanban-col {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .kanban-count {
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .k-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--col-color, var(--accent));
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .k-card strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 3px;
+      font-size: 0.94rem;
+    }
+
+    .k-card span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: #cfe8ff;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer h3 {
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .footer ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kanban {
+        grid-template-columns: 1fr;
+      }
+      .hero-meta {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 16px 12px 36px;
+      }
+      .hero, .section {
+        padding: 18px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. Header -->
+    <header class="hero">
+      <div>
+        <div class="hero-title">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span>ViewDrive3D</span>
+        </div>
+        <p class="hero-subtitle">
+          Ứng dụng hiển thị không gian lái xe 3D thời gian thực cho iPhone 17 Pro Max / iPad Pro M4
+        </p>
+      </div>
+      <div class="hero-meta">
+        <div class="date-pill">Cập nhật: 19/12/2026</div>
+        <a class="repo-link" href="https://github.com/minhdh-ai/ViewDrive3D" target="_blank" rel="noopener noreferrer">
+          github.com/minhdh-ai/ViewDrive3D
+        </a>
+      </div>
+    </header>
+
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid" aria-label="Chỉ số tổng quan dự án">
+      <div class="kpi-card" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Đã hoàn thành</div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-note">PR #1, #2, #3 đã merge &amp; bảng tiến độ</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--amber);">
+        <div class="kpi-label">Đang chờ / mở</div>
+        <div class="kpi-value">1</div>
+        <div class="kpi-note">Chạy build iOS đầu tiên trên Actions</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--purple);">
+        <div class="kpi-label">Sắp tới</div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-note">Cài thử .ipa, 3D vf6.usdz, hiệu chuẩn, research</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">CI / Build</div>
+        <div class="kpi-value" style="font-size: 1.55rem; padding-top: 4px;">Sẵn sàng</div>
+        <div class="kpi-note">Đã đồng bộ YOLOv11s &amp; kiểm tra privacy key</div>
+      </div>
+    </section>
+
+    <!-- 2. Architecture Block Diagram (SVG) -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Sơ đồ khối kiến trúc</h2>
+        <span class="section-desc">Luồng dữ liệu từ camera đến màn hình 3D trên thiết bị</span>
+      </div>
+      <div class="arch-wrap">
+        <svg class="arch-svg" viewBox="0 0 980 230" role="img" aria-label="Sơ đồ khối kiến trúc ViewDrive3D">
+          <defs>
+            <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1b2745" />
+              <stop offset="100%" stop-color="#121b31" />
+            </linearGradient>
+            <linearGradient id="ciGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10253a" />
+              <stop offset="50%" stop-color="#13223b" />
+              <stop offset="100%" stop-color="#122b36" />
+            </linearGradient>
+            <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+              <path d="M0,1 L9,5 L0,9 Z" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <!-- Main pipeline nodes -->
+          <rect x="16" y="24" width="206" height="96" rx="14" fill="url(#boxGrad)" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="119" y="54" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">BƯỚC 1 · CAPTURE</text>
+          <text x="119" y="80" text-anchor="middle" fill="#e8eefc" font-size="15" font-weight="700">Camera &amp; Cảm biến</text>
+          <text x="119" y="101" text-anchor="middle" fill="#9aa9c9" font-size="12">(Capture)</text>
+
+          <line x1="224" y1="72" x2="254" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowHead)" />
+
+          <rect x="262" y="24" width="208" height="96" rx="14" fill="url(#boxGrad)" stroke="#a78bfa" stroke-width="1.6" />
+          <text x="366" y="54" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">BƯỚC 2 · AI</text>
+          <text x="366" y="80" text-anchor="middle" fill="#e8eefc" font-size="15" font-weight="700">AI Nhận diện &amp; Chiếu 3D</text>
+          <text x="366" y="101" text-anchor="middle" fill="#9aa9c9" font-size="12">(YOLOv11s · AI)</text>
+
+          <line x1="472" y1="72" x2="502" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowHead)" />
+
+          <rect x="510" y="24" width="208" height="96" rx="14" fill="url(#boxGrad)" stroke="#34d399" stroke-width="1.6" />
+          <text x="614" y="54" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">BƯỚC 3 · SCENE 3D</text>
+          <text x="614" y="80" text-anchor="middle" fill="#e8eefc" font-size="15" font-weight="700">Cảnh 3D RealityKit</text>
+          <text x="614" y="101" text-anchor="middle" fill="#9aa9c9" font-size="12">(Scene3D)</text>
+
+          <line x1="720" y1="72" x2="750" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowHead)" />
+
+          <rect x="758" y="24" width="206" height="96" rx="14" fill="url(#boxGrad)" stroke="#fbbf24" stroke-width="1.6" />
+          <text x="861" y="54" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">BƯỚC 4 · UI</text>
+          <text x="861" y="80" text-anchor="middle" fill="#e8eefc" font-size="15" font-weight="700">Giao diện &amp; Bản đồ</text>
+          <text x="861" y="101" text-anchor="middle" fill="#9aa9c9" font-size="12">(UI)</text>
+
+          <!-- Vertical connector lines to foundation -->
+          <line x1="119" y1="120" x2="119" y2="148" stroke="#33456b" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="366" y1="120" x2="366" y2="148" stroke="#33456b" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="614" y1="120" x2="614" y2="148" stroke="#33456b" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="861" y1="120" x2="861" y2="148" stroke="#33456b" stroke-width="1.5" stroke-dasharray="4 4" />
+
+          <!-- Foundation bar -->
+          <rect x="16" y="150" width="948" height="62" rx="14" fill="url(#ciGrad)" stroke="#2f4a6b" stroke-width="1.6" />
+          <text x="44" y="177" fill="#e8eefc" font-size="15" font-weight="700">CI / Build &amp; Quy trình Git</text>
+          <text x="44" y="198" fill="#9aa9c9" font-size="12">GitHub Actions (build-ios.yml) · Quy tắc PR &amp; Research + Issues (docs/GIT_WORKFLOW.md)</text>
+
+          <!-- Status badge inside foundation bar -->
+          <rect x="698" y="166" width="244" height="30" rx="15" fill="rgba(52, 211, 153, 0.16)" stroke="rgba(52, 211, 153, 0.55)" stroke-width="1.2" />
+          <circle cx="718" cy="181" r="5" fill="#34d399" />
+          <text x="732" y="185" fill="#6ee7b7" font-size="12" font-weight="700">PR #1–#3 ĐÃ MERGE · CI SẴN SÀNG</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Vertical Timeline -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Trục thời gian dự án</h2>
+        <span class="section-desc">Các mốc chính đã được hợp nhất vào nhánh <code class="inline">main</code></span>
+      </div>
+      <div class="timeline">
+        <article class="tl-item">
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-top">
+            <div class="tl-heading">
+              <span>PR #1</span>
+              <span class="badge badge-done">MERGED</span>
+            </div>
+            <a class="tl-link" href="https://github.com/minhdh-ai/ViewDrive3D/pull/1" target="_blank" rel="noopener noreferrer">
+              Xem PR #1 ↗
+            </a>
+          </div>
+          <p class="tl-body">
+            Đổi tên dự án từ <code class="inline">VF6Drive3D</code> sang <code class="inline">ViewDrive3D</code> và bổ sung tài liệu quy trình làm việc Git (<code class="inline">docs/GIT_WORKFLOW.md</code>).
+          </p>
+        </article>
+
+        <article class="tl-item">
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-top">
+            <div class="tl-heading">
+              <span>PR #2</span>
+              <span class="badge badge-done">MERGED</span>
+            </div>
+            <a class="tl-link" href="https://github.com/minhdh-ai/ViewDrive3D/pull/2" target="_blank" rel="noopener noreferrer">
+              Xem PR #2 ↗
+            </a>
+          </div>
+          <p class="tl-body">
+            Đồng bộ mô hình <code class="inline">YOLOv11s</code>, cập nhật số phiên bản build <code class="inline">CFBundleVersion</code> (<code class="inline">2</code>), chỉnh sửa <code class="inline">README.md</code>, dọn gói và thêm bước kiểm tra privacy key trong CI.
+          </p>
+        </article>
+
+        <article class="tl-item">
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-top">
+            <div class="tl-heading">
+              <span>PR #3</span>
+              <span class="badge badge-done">MERGED</span>
+            </div>
+            <a class="tl-link" href="https://github.com/minhdh-ai/ViewDrive3D/pull/3" target="_blank" rel="noopener noreferrer">
+              Xem PR #3 ↗
+            </a>
+          </div>
+          <p class="tl-body">
+            Thêm mẫu ghi nhận nghiên cứu <code class="inline">docs/research/TEMPLATE.md</code> và bổ sung quy trình Research kết hợp GitHub Issues vào <code class="inline">docs/GIT_WORKFLOW.md</code>.
+          </p>
+        </article>
+
+        <article class="tl-item">
+          <div class="tl-dot now" aria-hidden="true"></div>
+          <div class="tl-top">
+            <div class="tl-heading">
+              <span>Hiện tại (19/12/2026)</span>
+              <span class="badge badge-now">MỚI NHẤT</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Ra mắt bảng tiến độ trực quan <code class="inline">docs/timeline.html</code> để mọi người dễ theo dõi trạng thái dự án offline hoặc qua trình duyệt điện thoại, kèm quy tắc cập nhật trong <code class="inline">docs/GIT_WORKFLOW.md</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Kanban Board -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Bảng công việc (Kanban)</h2>
+        <span class="section-desc">Phân loại theo trạng thái thực tế của dự án</span>
+      </div>
+      <div class="kanban">
+        <!-- Column 1: Done -->
+        <div class="kanban-col" style="--col-color: var(--green);">
+          <div class="kanban-col-head">
+            <span>Đã xong</span>
+            <span class="kanban-count">4</span>
+          </div>
+          <div class="k-card">
+            <strong>Đổi tên ViewDrive3D</strong>
+            <span>Hoàn tất chuyển từ VF6Drive3D và thêm tài liệu Git (PR #1).</span>
+          </div>
+          <div class="k-card">
+            <strong>Đồng bộ YOLOv11s &amp; CI</strong>
+            <span>Cập nhật build version 2, README, dọn gói và kiểm tra privacy key (PR #2).</span>
+          </div>
+          <div class="k-card">
+            <strong>Mẫu research &amp; quy tắc Git</strong>
+            <span>Đã thêm <code class="inline">docs/research/TEMPLATE.md</code> và quy trình Research + Issues (PR #3 đã merge).</span>
+          </div>
+          <div class="k-card">
+            <strong>Trang docs/timeline.html</strong>
+            <span>Bảng tiến độ trực quan tự chứa, xem đẹp trên máy tính và điện thoại.</span>
+          </div>
+        </div>
+
+        <!-- Column 2: Waiting / Monitoring -->
+        <div class="kanban-col" style="--col-color: var(--amber);">
+          <div class="kanban-col-head">
+            <span>Đang chờ / theo dõi</span>
+            <span class="kanban-count">1</span>
+          </div>
+          <div class="k-card">
+            <strong>Build iOS đầu tiên trên GitHub Actions</strong>
+            <span>Vào mục <em>Actions → Run workflow</em> để kích hoạt và theo dõi kết quả tạo file cài đặt đầu tiên.</span>
+          </div>
+        </div>
+
+        <!-- Column 3: Upcoming -->
+        <div class="kanban-col" style="--col-color: var(--purple);">
+          <div class="kanban-col-head">
+            <span>Sắp tới</span>
+            <span class="kanban-count">4</span>
+          </div>
+          <div class="k-card">
+            <strong>Cài thử .ipa trên iPhone 17 Pro Max</strong>
+            <span>Kiểm tra thực tế độ mượt, quyền camera và giao diện hiển thị.</span>
+          </div>
+          <div class="k-card">
+            <strong>Thêm mô hình vf6.usdz</strong>
+            <span>Đưa mô hình xe 3D vào thư mục <code class="inline">ViewDrive3D/Scene3D/Assets3D/</code>.</span>
+          </div>
+          <div class="k-card">
+            <strong>Hiệu chuẩn khoảng cách</strong>
+            <span>Thực hiện cân chỉnh theo hướng dẫn tại <code class="inline">docs/CALIBRATION.md</code>.</span>
+          </div>
+          <div class="k-card">
+            <strong>Ghi nhận nghiên cứu mới</strong>
+            <span>Lưu các chủ đề nghiên cứu tiếp theo trong <code class="inline">docs/research/</code> theo mẫu chuẩn.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Footer Guide -->
+    <footer class="footer">
+      <h3>Hướng dẫn sử dụng &amp; cập nhật</h3>
+      <ul>
+        <li><strong>Xem trực tiếp trên máy tính:</strong> Nhấp đúp mở file <code class="inline">docs/timeline.html</code> bằng bất kỳ trình duyệt nào (không cần mạng internet).</li>
+        <li><strong>Cập nhật tiến độ:</strong> Chỉ cập nhật trang này sau khi một Pull Request được duyệt và <strong>Merge</strong> vào <code class="inline">main</code>, ghi ngắn gọn bằng tiếng Việt kèm link PR.</li>
+        <li><strong>Xem trên điện thoại:</strong> Gợi ý bật <em>GitHub Pages</em> trên repo (vào <em>Settings → Pages</em>, chọn nguồn từ nhánh <code class="inline">main</code>, thư mục <code class="inline">/docs</code>) để mở nhanh bằng đường link web trên điện thoại.</li>
+      </ul>
+    </footer>
+  </div>
+</body>
+</html>

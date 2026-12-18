@@ -158,3 +158,11 @@ Chỉ bấm **Merge** khi đạt đủ các mục sau:
 2. **Phân tích & lập kế hoạch:** Lead phân tích và lập kế hoạch triển khai (có thể review chéo với Leader 2 trực tiếp trên tài liệu).
 3. **Mở GitHub Issue khi chốt hướng làm:** Khi đã thống nhất hướng triển khai, mở GitHub Issue mới trỏ tới file tương ứng trong `docs/research/`.
 4. **Giao Worker triển khai code:** Tạo nhánh mới và mở Pull Request (PR) ghi rõ `Closes #<số-issue>` để tự động liên kết và đóng Issue khi merge.
+
+---
+
+## 9. Quy tắc cập nhật `docs/timeline.html` (Bảng tiến độ trực quan)
+
+- **Thời điểm cập nhật:** Chỉ cập nhật sau khi PR được duyệt và **Merge** vào `main`.
+- **Cách viết:** Ngắn gọn bằng tiếng Việt dễ hiểu cho người quan sát, luôn kèm link PR tương ứng.
+- **Phân công:** Do **Leader** giao **Worker** cập nhật (không tự ý chỉnh sửa trước khi PR được merge).
