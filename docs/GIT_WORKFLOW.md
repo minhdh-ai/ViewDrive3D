@@ -149,3 +149,12 @@ Chỉ bấm **Merge** khi đạt đủ các mục sau:
 - [ ] **Code đọc lại dễ hiểu:** Đã xem tab **Files changed**, không bỏ sót `print`/log test hoặc code comment nháp.
 - [ ] **Build / CI pass (nếu có):** Workflow GitHub Actions không báo lỗi đỏ.
 - [ ] **Đã kiểm tra thực tế:** Ghi ngắn trong mô tả PR bạn đã test những gì.
+
+---
+
+## 8. Quy trình Research (`docs/research/`) + GitHub Issues
+
+1. **Ghi nhận nghiên cứu:** Thực hiện research thủ công và lưu kết quả vào `docs/research/001-ten-chu-de.md` (dựa trên `docs/research/TEMPLATE.md`, đánh số tăng dần).
+2. **Phân tích & lập kế hoạch:** Lead phân tích và lập kế hoạch triển khai (có thể review chéo với Leader 2 trực tiếp trên tài liệu).
+3. **Mở GitHub Issue khi chốt hướng làm:** Khi đã thống nhất hướng triển khai, mở GitHub Issue mới trỏ tới file tương ứng trong `docs/research/`.
+4. **Giao Worker triển khai code:** Tạo nhánh mới và mở Pull Request (PR) ghi rõ `Closes #<số-issue>` để tự động liên kết và đóng Issue khi merge.
