@@ -1,0 +1,78 @@
+name: Build iOS IPA (VF6Drive3D)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      bundle_coreml_models:
+        description: "Export & bundle YOLOv11n + DepthAnythingV2SmallF16 CoreML models into IPA"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 16+
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
+          echo "Using Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Set up Python 3.11 for CoreML export
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.bundle_coreml_models) || contains(github.event.head_commit.message, '[full-ipa]') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Export CoreML models (YOLOv11n + DepthAnythingV2SmallF16)
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.bundle_coreml_models) || contains(github.event.head_commit.message, '[full-ipa]') }}
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          pip install "numpy<2" "torch==2.5.1" "torchvision==0.20.1" "coremltools>=8.0" ultralytics huggingface_hub
+          python scripts/export_models.py
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release .app for iPhone/iPad (arm64)
+        run: |
+          xcodebuild \
+            -project VF6Drive3D.xcodeproj \
+            -scheme VF6Drive3D \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Verify Info.plist privacy keys & Package unsigned IPA
+        run: |
+          plutil -p build/Build/Products/Release-iphoneos/VF6Drive3D.app/Info.plist
+          plutil -p build/Build/Products/Release-iphoneos/VF6Drive3D.app/Info.plist | grep -q "NSCameraUsageDescription"
+          plutil -p build/Build/Products/Release-iphoneos/VF6Drive3D.app/Info.plist | grep -q "NSLocationWhenInUseUsageDescription"
+          plutil -p build/Build/Products/Release-iphoneos/VF6Drive3D.app/Info.plist | grep -q "NSMotionUsageDescription"
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VF6Drive3D.app Payload/
+          zip -r VF6Drive3D.ipa Payload
+
+      - name: Upload VF6Drive3D.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VF6Drive3D-ipa
+          path: VF6Drive3D.ipa
+          retention-days: 14
