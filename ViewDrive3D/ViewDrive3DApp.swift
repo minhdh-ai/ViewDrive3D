@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct VF6Drive3DApp: App {
+struct ViewDrive3DApp: App {
     @StateObject private var cameraManager = MultiCamManager()
     @StateObject private var telemetry = TelemetryManager()
     @StateObject private var visionPipeline = VisionPipeline()

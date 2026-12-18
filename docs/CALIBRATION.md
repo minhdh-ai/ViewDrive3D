@@ -16,7 +16,7 @@
 
 ## 3. Kiểm tra nhanh độ chính xác (2 mốc 5m và 10m)
 1. Đậu xe VF6 ở bãi phẳng, đặt 1 vật mốc (hoặc nhờ người đứng) cách cản trước đúng **5 mét** và **10 mét**.
-2. Mở app `VF6Drive3D`, nhìn con số hiển thị trên vật thể:
+2. Mở app `ViewDrive3D`, nhìn con số hiển thị trên vật thể:
    - Nếu app báo **xa hơn** thực tế → tăng nhẹ `pitchOffsetDegrees` (hoặc kiểm tra lại `cameraHeightMeters`).
    - Nếu app báo **gần hơn** thực tế → giảm nhẹ `pitchOffsetDegrees`.
 3. Khi sai số ở mốc 5m và 10m dưới **±0.5m** là đạt chuẩn để chạy phố và cao tốc!
