@@ -11,7 +11,7 @@ workflows:
           brew install xcodegen python@3.11
           xcodebuild -version
 
-      - name: Export CoreML models (YOLOv11n + DepthAnythingV2SmallF16)
+      - name: Export CoreML models (YOLOv11s + DepthAnythingV2SmallF16)
         script: |
           /opt/homebrew/bin/python3.11 -m venv .venv
           source .venv/bin/activate
@@ -37,8 +37,13 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             clean build
 
-      - name: Package unsigned ViewDrive3D.ipa
+      - name: Verify Info.plist privacy keys & Package unsigned ViewDrive3D.ipa
         script: |
+          plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist
+          plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSCameraUsageDescription"
+          plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSLocationWhenInUseUsageDescription"
+          plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSMotionUsageDescription"
+          rm -rf Payload ViewDrive3D.ipa
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/ViewDrive3D.app Payload/
           zip -r ViewDrive3D.ipa Payload

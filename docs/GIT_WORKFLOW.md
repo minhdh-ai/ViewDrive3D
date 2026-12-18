@@ -34,12 +34,14 @@ Tài liệu này quy định cách dùng Git thống nhất để nhiều ngư�
 
 Trong dự án `ViewDrive3D`, hai người **tránh sửa cùng 1 file cùng lúc**. Trước khi bắt đầu task, nhắn nhanh cho team biết mình đang sửa thư mục/file nào:
 
+- `ViewDrive3D/` (file gốc) — `ViewDrive3DApp.swift`, `Info.plist`, `Assets.xcassets/`
 - `ViewDrive3D/Capture/` — Thu camera, GPS, IMU
 - `ViewDrive3D/AI/` — Model CoreML, nhận diện, chiếu 3D
 - `ViewDrive3D/Scene3D/` — Dựng cảnh 3D RealityKit, model xe
 - `ViewDrive3D/UI/` — Giao diện HUD, bản đồ MapKit
 - `docs/` — Tài liệu hướng dẫn
 - `scripts/` — Script hỗ trợ (Python, xuất model)
+- Cấu hình root & CI — `project.yml`, `codemagic.yaml`, `.github/workflows/build-ios.yml`
 
 > **Mẹo:** Nếu bắt buộc 2 người phải đụng chung 1 file, hãy thống nhất ai làm xong trước thì merge vào `main` trước, người còn lại kéo `main` về rồi mới sửa tiếp.
 

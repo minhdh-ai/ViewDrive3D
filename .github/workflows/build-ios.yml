@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       bundle_coreml_models:
-        description: "Export & bundle YOLOv11n + DepthAnythingV2SmallF16 CoreML models into IPA"
+        description: "Export & bundle YOLOv11s + DepthAnythingV2SmallF16 CoreML models into IPA"
         required: false
         default: true
         type: boolean
@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Export CoreML models (YOLOv11n + DepthAnythingV2SmallF16)
+      - name: Export CoreML models (YOLOv11s + DepthAnythingV2SmallF16)
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.bundle_coreml_models) || contains(github.event.head_commit.message, '[full-ipa]') }}
         run: |
           python -m venv .venv
@@ -66,6 +66,7 @@ jobs:
           plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSCameraUsageDescription"
           plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSLocationWhenInUseUsageDescription"
           plutil -p build/Build/Products/Release-iphoneos/ViewDrive3D.app/Info.plist | grep -q "NSMotionUsageDescription"
+          rm -rf Payload ViewDrive3D.ipa
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/ViewDrive3D.app Payload/
           zip -r ViewDrive3D.ipa Payload
