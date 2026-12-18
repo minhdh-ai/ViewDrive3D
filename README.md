@@ -1,4 +1,4 @@
-# VF6Drive3D — Real-Time 3D Driving View (iPhone 17 Pro Max / iPad Pro M4)
+# ViewDrive3D — Real-Time 3D Driving View (iPhone 17 Pro Max / iPad Pro M4)
 
 Dự án ứng dụng hiển thị không gian lái xe 3D thời gian thực (**60 FPS**, phong cách Tesla FSD + Bản đồ 3D Hybrid) chạy hoàn toàn **local** cho xe **VinFast VF6 Plus**, tối ưu trước cho **iPhone 17 Pro Max (A19 Pro)** (tận dụng MultiCam Ultra Wide 120° + Wide 24mm cùng GPS/IMU) và sẵn sàng mở rộng sang **iPad Pro M4 + USB-C UVC 360°**.
 
@@ -25,7 +25,7 @@ Dự án ứng dụng hiển thị không gian lái xe 3D thời gian thực (**
 
 ## Cấu trúc thư mục
 
-- `VF6Drive3D/` — Mã nguồn Swift (SwiftUI + AVFoundation + CoreML + RealityKit + MapKit)
+- `ViewDrive3D/` — Mã nguồn Swift (SwiftUI + AVFoundation + CoreML + RealityKit + MapKit)
   - `Capture/CameraFeedConfig.swift`: Cấu hình `CameraExtrinsics` 360°, vùng cắt ROI và chế độ nguồn cam.
   - `Capture/MultiCamManager.swift`: Thu đồng thời 2 cam (Ultra Wide + Wide) trên iPhone 17 Pro Max, tự nhận USB-C UVC nếu cắm Capture Card, fallback 1 cam trên iPad.
   - `Capture/TelemetryManager.swift`: Đọc tốc độ/tọa độ/hướng GPS và tính góc nghiêng/tốc độ xoay thân xe từ vector trọng lực IMU.
@@ -34,8 +34,8 @@ Dự án ứng dụng hiển thị không gian lái xe 3D thời gian thực (**
   - `Scene3D/DrivingWorldView.swift`: Dựng cảnh 3D 60 FPS (nội suy mượt, nhãn khoảng cách `m` nổi, vạch quỹ đạo cong theo góc lái, cảnh báo màu theo cự ly, hỗ trợ `vf6.usdz`).
   - `UI/DrivingMapBackgroundView.swift`: Nền bản đồ thành phố 3D dark-mode (Apple MapKit 3D) tự xoay theo hướng GPS/la bàn.
   - `UI/DrivingHUDView.swift`: Giao diện HUD tối giản (chuyển nhanh *Map 3D / Pure 3D*, *Cam PiP*, *Hiệu chuẩn* tự lưu `UserDefaults`).
-- `project.yml` — Cấu hình **XcodeGen** sinh tự động `VF6Drive3D.xcodeproj`.
-- `.github/workflows/build-ios.yml` — Workflow **GitHub Actions (`macos-15`)** tự build `VF6Drive3D.ipa` ngay cả khi code trên Windows.
+- `project.yml` — Cấu hình **XcodeGen** sinh tự động `ViewDrive3D.xcodeproj`.
+- `.github/workflows/build-ios.yml` — Workflow **GitHub Actions (`macos-15`)** tự build `ViewDrive3D.ipa` ngay cả khi code trên Windows.
 - `scripts/export_models.py` — Script Python xuất `yolo11n.mlpackage` và tải `DepthAnythingV2SmallF16.mlpackage`.
 - `docs/CALIBRATION.md` — Hướng dẫn gắn máy và hiệu chuẩn khoảng cách thực tế trên xe VF6.
 
@@ -53,14 +53,14 @@ Dự án ứng dụng hiển thị không gian lái xe 3D thời gian thực (**
    ```bash
    brew install xcodegen
    xcodegen generate
-   open VF6Drive3D.xcodeproj
+   open ViewDrive3D.xcodeproj
    ```
 3. Chọn Team (Apple ID của bạn) trong **Signing & Capabilities**, chuyển scheme sang **Release** và bấm **Run** lên iPhone 17 Pro Max.
 
 ### Cách B: Code trên Windows & Build không cần máy Mac (GitHub Actions)
 1. Push dự án lên GitHub.
-2. Vào tab **Actions → Build iOS IPA (VF6Drive3D) → Run workflow** (bật tùy chọn `bundle_coreml_models` để đóng gói luôn cả `YOLOv11n` + `DepthAnythingV2SmallF16`).
-3. Tải file `VF6Drive3D.ipa` từ mục **Artifacts** về Windows, cắm cáp iPhone 17 Pro Max và cài bằng **Sideloadly** hoặc **AltServer**.
+2. Vào tab **Actions → Build iOS IPA (ViewDrive3D) → Run workflow** (bật tùy chọn `bundle_coreml_models` để đóng gói luôn cả `YOLOv11n` + `DepthAnythingV2SmallF16`).
+3. Tải file `ViewDrive3D.ipa` từ mục **Artifacts** về Windows, cắm cáp iPhone 17 Pro Max và cài bằng **Sideloadly** hoặc **AltServer**.
 
 ### Thay mô hình 3D VF6 thật
-- Đặt file `vf6.usdz` vào `VF6Drive3D/Scene3D/Assets3D/` và chạy lại `xcodegen generate` (nếu chưa có, app tự hiển thị mô hình SUV VF6 cách điệu có dải LED cánh chim).
+- Đặt file `vf6.usdz` vào `ViewDrive3D/Scene3D/Assets3D/` và chạy lại `xcodegen generate` (nếu chưa có, app tự hiển thị mô hình SUV VF6 cách điệu có dải LED cánh chim).

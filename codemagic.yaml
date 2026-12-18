@@ -1,6 +1,6 @@
 workflows:
-  vf6drive3d-ios-ipa:
-    name: VF6Drive3D iOS IPA (Full CoreML)
+  viewdrive3d-ios-ipa:
+    name: ViewDrive3D iOS IPA (Full CoreML)
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
@@ -26,8 +26,8 @@ workflows:
       - name: Build unsigned Release .app (arm64)
         script: |
           xcodebuild \
-            -project VF6Drive3D.xcodeproj \
-            -scheme VF6Drive3D \
+            -project ViewDrive3D.xcodeproj \
+            -scheme ViewDrive3D \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -37,12 +37,12 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             clean build
 
-      - name: Package unsigned VF6Drive3D.ipa
+      - name: Package unsigned ViewDrive3D.ipa
         script: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/VF6Drive3D.app Payload/
-          zip -r VF6Drive3D.ipa Payload
-          ls -lh VF6Drive3D.ipa
+          cp -R build/Build/Products/Release-iphoneos/ViewDrive3D.app Payload/
+          zip -r ViewDrive3D.ipa Payload
+          ls -lh ViewDrive3D.ipa
 
     artifacts:
-      - VF6Drive3D.ipa
+      - ViewDrive3D.ipa

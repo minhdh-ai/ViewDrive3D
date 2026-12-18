@@ -1,26 +1,26 @@
-name: VF6Drive3D
+name: ViewDrive3D
 options:
-  bundleIdPrefix: com.vf6drive3d
+  bundleIdPrefix: com.viewdrive3d
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "16.0"
 
 targets:
-  VF6Drive3D:
+  ViewDrive3D:
     type: application
     platform: iOS
     deploymentTarget: "18.0"
     sources:
-      - path: VF6Drive3D
+      - path: ViewDrive3D
         excludes:
           - Info.plist
       - path: models
         optional: true
     info:
-      path: VF6Drive3D/Info.plist
+      path: ViewDrive3D/Info.plist
       properties:
         CFBundleDevelopmentRegion: vi
-        CFBundleDisplayName: VF6Drive3D
+        CFBundleDisplayName: ViewDrive3D
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "2"
         LSRequiresIPhoneOS: true
@@ -40,7 +40,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vf6drive3d.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.viewdrive3d.app
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

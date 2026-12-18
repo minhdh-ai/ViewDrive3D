@@ -1,5 +1,5 @@
 """
-Export CoreML models for VF6Drive3D Full Tesla Edition (iPhone 17 Pro Max / iPad Pro M4).
+Export CoreML models for ViewDrive3D Full Tesla Edition (iPhone 17 Pro Max / iPad Pro M4).
 
 Usage:
     pip install "numpy<2" "torch==2.5.1" "torchvision==0.20.1" "coremltools>=8.0" ultralytics huggingface_hub
